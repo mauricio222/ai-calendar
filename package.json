@@ -1,0 +1,40 @@
+{
+  "name": "ai-calendar",
+  "version": "1.0.0",
+  "description": "An AI-powered calendar application with natural language processing and intelligent event management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "client": "cd client && npm start",
+    "build": "cd client && npm run build",
+    "install-client": "cd client && npm install",
+    "heroku-postbuild": "npm run install-client && npm run build"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "axios": "^1.11.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "moment": "^2.30.1",
+    "pg": "^8.11.3",
+    "rrule": "^2.8.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "calendar",
+    "ai",
+    "natural-language-processing",
+    "gemini-ai",
+    "events",
+    "recurring",
+    "chatbot",
+    "web-app"
+  ],
+  "author": "",
+  "license": "MIT"
+}
