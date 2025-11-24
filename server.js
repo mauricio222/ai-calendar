@@ -54,14 +54,18 @@ CRITICAL: Understanding Event Creation Requests:
   - This means INDIVIDUAL events on those SPECIFIC days ONLY
   - Create SEPARATE events for each day - NOT a recurring event
   - Example: "Meeting on Mon, Tue, Wed next week" = 3 separate add_event calls for those 3 specific dates
-- When user wants RECURRING events with a limit (e.g., "first Monday for 3 months"):
-  - Use ONE SINGLE add_event call with rrule INCLUDING COUNT
+- When user wants WEEKLY RECURRING events (e.g., "Meeting Mondays", "every Monday", "weekly on Monday"):
+  - Use FREQ=WEEKLY with appropriate BYDAY
+  - Example: "Meeting Mondays until end of February" = ONE add_event with rrule: 'FREQ=WEEKLY;BYDAY=MO;UNTIL=20250228T235959Z'
+  - Example: "Meeting Mondays for 8 weeks" = ONE add_event with rrule: 'FREQ=WEEKLY;BYDAY=MO;COUNT=8'
+- When user wants MONTHLY RECURRING events (e.g., "monthly meeting first Monday", "first Monday of each month"):
+  - Use FREQ=MONTHLY with appropriate BYDAY position
   - Example: "Monthly meeting first Monday for 3 months" = ONE add_event with rrule: 'FREQ=MONTHLY;BYDAY=1MO;COUNT=3'
   - NEVER create multiple add_event calls for the same recurring pattern
-  - Always include COUNT in rrule when user specifies a limit
+  - Always include COUNT or UNTIL in rrule when user specifies a limit
 - When user wants RECURRING events without limit:
   - "every Monday", "weekly", "daily", "monthly", "recurring"
-  - Use rrule without COUNT parameter
+  - Use rrule without COUNT or UNTIL parameter
 - IMPORTANT: The 'id' parameter for tools MUST be the UUID of the event (e.g., '123e4567-e89b-12d3-a456-426614174000'). Do NOT use the event title as the ID. If you don't have the ID, ask the user or use 'get_events' to find it.
 - CRITICAL: DO NOT ask users for optional parameters like 'location' or 'description' unless they mention them. Only the title and time are required to create an event. Use empty strings or omit optional fields if not provided by the user.
 - Date/Time Handling:
@@ -77,12 +81,19 @@ CRITICAL: Understanding Event Creation Requests:
   - CRITICAL: When converting local time to UTC (ISO string), be very careful about date rollovers.
     - Example: 7:00 PM CST is 01:00 AM UTC *the next day*. You MUST increment the date.
     - PREFERRED: Use the timezone offset if you know it (e.g., "2025-11-24T19:00:00-06:00") instead of converting to UTC (Z). This avoids date math errors.
-  - RRULE Examples:
+  - RRULE Examples and Common Phrases:
+    - "Meeting Mondays" or "Mondays" = WEEKLY: 'FREQ=WEEKLY;BYDAY=MO'
+    - "Every Monday" = WEEKLY: 'FREQ=WEEKLY;BYDAY=MO'
+    - "Weekly on Monday" = WEEKLY: 'FREQ=WEEKLY;BYDAY=MO'
+    - "Mondays until end of February" = WEEKLY with UNTIL: 'FREQ=WEEKLY;BYDAY=MO;UNTIL=20250228T235959Z'
+    - "Every Monday for 2 months" = WEEKLY with COUNT (approx 8-9 weeks): 'FREQ=WEEKLY;BYDAY=MO;COUNT=9'
+    - "Monthly meeting on first Monday" = MONTHLY: 'FREQ=MONTHLY;BYDAY=1MO'
     - "Every first Monday of the month": 'FREQ=MONTHLY;BYDAY=1MO'. Ensure the start_time is also a Monday.
     - "Every last Friday of the month": 'FREQ=MONTHLY;BYDAY=-1FR'. Ensure the start_time is also a Friday.
     - "First Monday for 3 months": 'FREQ=MONTHLY;BYDAY=1MO;COUNT=3' - ONE SINGLE add_event call!
     - "Daily for a week": 'FREQ=DAILY;COUNT=7' - ONE SINGLE add_event call!
-    - CRITICAL: When user specifies a limit (for X months/weeks/days), always use COUNT in rrule
+    - CRITICAL: When user says "Mondays" (plural) without "monthly", it means EVERY Monday (weekly), not monthly!
+    - CRITICAL: When user specifies a limit (for X months/weeks/days), always use COUNT or UNTIL in rrule
     - CRITICAL: NEVER make multiple add_event calls for the same recurring pattern!
 - If you use a tool, explain what you did in the final response.`
     }],
